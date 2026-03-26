@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OECD Interim Economic Outlook — March 2026</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f3ef;
+      --surface: #fff;
+      --border: #e0dcd4;
+      --text: #1a1a1a;
+      --text-dim: #555;
+      --text-muted: #999;
+      --red: #b91c1c;
+      --amber: #b45309;
+      --green: #15803d;
+      --blue: #1d4ed8;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    }
+
+    html { font-size: 14px; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
+
+    /* Header */
+    .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2.5rem; }
+    .header-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .header-brand { font-size: 0.95rem; font-weight: 700; }
+    .header-brand em { font-style: normal; font-weight: 400; color: var(--text-dim); font-size: 0.78rem; margin-left: 0.5rem; }
+    .header-meta { font-size: 0.68rem; color: var(--text-muted); }
+
+    /* Alert bar */
+    .alert-bar { background: #7f1d1d; color: #fef2f2; padding: 0.6rem 2.5rem; font-size: 0.75rem; text-align: center; letter-spacing: 0.02em; }
+    .alert-bar strong { font-weight: 800; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 2rem 2.5rem 4rem; }
+
+    /* Section label */
+    .section-label { font-size: 0.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 0.85rem; }
+
+    /* Headline metrics row */
+    .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 2rem; }
+    .metric-card { background: var(--surface); padding: 1.4rem 1.5rem; }
+    .metric-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-muted); font-weight: 700; margin-bottom: 0.75rem; }
+    .metric-value { font-size: 3rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+    .metric-sub { font-size: 0.68rem; color: var(--text-dim); margin-top: 0.4rem; }
+    .metric-revision { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.65rem; font-weight: 700; margin-top: 0.5rem; padding: 0.15rem 0.45rem; border-radius: 2px; }
+    .rev-down { background: rgba(185,28,28,0.08); color: var(--red); }
+    .rev-flat { background: rgba(0,0,0,0.05); color: var(--text-muted); }
+    .rev-up { background: rgba(21,128,61,0.08); color: var(--green); }
+    .metric-value.amber { color: var(--amber); }
+    .metric-value.red { color: var(--red); }
+    .metric-value.green { color: var(--green); }
+
+    /* Two-column layout */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+
+    /* Card */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 1.4rem 1.5rem; }
+    .card-title { font-size: 0.78rem; font-weight: 700; margin-bottom: 1rem; }
+
+    /* Projection comparison table */
+    .proj-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .proj-table th { text-align: left; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); font-weight: 800; padding: 0 0 0.5rem; border-bottom: 1px solid var(--border); }
+    .proj-table th.num { text-align: right; }
+    .proj-table td { padding: 0.5rem 0; border-bottom: 1px solid #f0ece4; vertical-align: middle; }
+    .proj-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .proj-table tr:last-child td { border-bottom: none; }
+    .proj-table .country { font-weight: 600; }
+    .proj-table .flag { margin-right: 0.4rem; }
+    .change { font-size: 0.68rem; font-weight: 700; }
+    .change.neg { color: var(--red); }
+    .change.pos { color: var(--green); }
+    .change.flat { color: var(--text-muted); }
+
+    /* Visual bar chart */
+    .bar-chart { display: flex; flex-direction: column; gap: 0.6rem; }
+    .bar-row { display: flex; align-items: center; gap: 0.75rem; }
+    .bar-country { font-size: 0.72rem; font-weight: 600; width: 100px; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #f0ece4; border-radius: 2px; height: 20px; overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 2px; position: relative; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; }
+    .bar-val { font-size: 0.62rem; font-weight: 800; color: #fff; }
+    .bar-26 { background: #1d4ed8; }
+    .bar-27 { background: #14b8a6; opacity: 0.75; }
+
+    /* Risk card */
+    .risk-card { background: #fff7ed; border: 1px solid #fed7aa; border-left: 3px solid #f97316; border-radius: 4px; padding: 1.25rem 1.4rem; margin-bottom: 2rem; }
+    .risk-title { font-size: 0.78rem; font-weight: 800; color: #c2410c; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.4rem; }
+    .risk-body { font-size: 0.78rem; color: #7c3f1e; line-height: 1.6; }
+    .risk-list { list-style: none; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.3rem; }
+    .risk-list li::before { content: "→ "; font-weight: 700; }
+
+    /* Shopify lens card */
+    .shopify-card { background: #f0f9ff; border: 1px solid #bae6fd; border-left: 3px solid #0284c7; border-radius: 4px; padding: 1.25rem 1.4rem; margin-bottom: 2rem; }
+    .shopify-title { font-size: 0.78rem; font-weight: 800; color: #0369a1; margin-bottom: 0.6rem; }
+    .shopify-body { font-size: 0.78rem; color: #0c4a6e; line-height: 1.6; }
+    .shopify-items { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.5rem; }
+    .shopify-items li { display: flex; gap: 0.5rem; }
+    .shopify-items li::before { content: "◆"; font-size: 0.5rem; color: #0284c7; margin-top: 0.35rem; flex-shrink: 0; }
+
+    /* Legend */
+    .legend { display: flex; gap: 1.5rem; margin-top: 0.75rem; }
+    .legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.65rem; color: var(--text-dim); }
+    .legend-dot { width: 12px; height: 12px; border-radius: 2px; }
+
+    /* Footer */
+    .footer { font-size: 0.65rem; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 2rem; display: flex; justify-content: space-between; align-items: center; }
+
+    @media (max-width: 800px) {
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col { grid-template-columns: 1fr; }
+      .container { padding: 1rem; }
+      .header-inner { height: auto; padding: 0.75rem 0; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-brand">OECD Interim Economic Outlook <em>— March 2026</em></div>
+    <div class="header-meta">Shopify Government Affairs · Prepared 26 Mar 2026</div>
+  </div>
+</header>
+
+<div class="alert-bar"><strong>Key risk:</strong> Sustained energy price shock from Middle East conflict could further reduce 2027 growth and keep inflation elevated longer than projected</div>
+
+<div class="container">
+
+  <!-- Headline metrics -->
+  <div class="section-label">Headline projections</div>
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-label">Global GDP growth — 2026</div>
+      <div class="metric-value">2.9%</div>
+      <div class="metric-sub">Broadly stable from 2025</div>
+      <div class="metric-revision rev-flat">→ No revision from previous outlook</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Global GDP growth — 2027</div>
+      <div class="metric-value amber">3.0%</div>
+      <div class="metric-sub">Modest recovery</div>
+      <div class="metric-revision rev-down">↓ Revised down from 3.1%</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">G20 Headline inflation — 2026</div>
+      <div class="metric-value red">4.0%</div>
+      <div class="metric-sub">Energy-driven overshoot</div>
+      <div class="metric-revision rev-down">↑ Higher than previously projected</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">G20 Headline inflation — 2027</div>
+      <div class="metric-value green">2.7%</div>
+      <div class="metric-sub">If energy prices ease mid-2026</div>
+      <div class="metric-revision rev-flat">→ Easing as disruption fades</div>
+    </div>
+  </div>
+
+  <!-- Risk callout -->
+  <div class="risk-card">
+    <div class="risk-title">⚠ Key downside risk — Middle East energy shock</div>
+    <div class="risk-body">
+      The central scenario assumes energy prices ease from mid-2026. If the conflict persists and energy prices remain elevated beyond that point, the outlook deteriorates further:
+      <ul class="risk-list">
+        <li>Global growth undershoots both 2026 and 2027 projections</li>
+        <li>Inflation stays above target for longer — delaying rate cuts across G20 central banks</li>
+        <li>Consumer purchasing power squeezed further, especially in energy-importing economies</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="two-col">
+
+    <!-- GDP projections by major economy -->
+    <div class="card">
+      <div class="card-title">GDP growth projections by economy</div>
+      <table class="proj-table">
+        <thead>
+          <tr>
+            <th>Economy</th>
+            <th class="num">2026</th>
+            <th class="num">2027</th>
+            <th class="num">Revision</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="country"><span class="flag">🌍</span>World</td>
+            <td class="num">2.9%</td>
+            <td class="num">3.0%</td>
+            <td class="num"><span class="change flat">— / ↓0.1</span></td>
+          </tr>
+          <tr>
+            <td class="country"><span class="flag">🇺🇸</span>United States</td>
+            <td class="num">2.0%</td>
+            <td class="num">1.7%</td>
+            <td class="num"><span class="change neg">↓ revised down</span></td>
+          </tr>
+          <tr>
+            <td class="country"><span class="flag">🇪🇺</span>Euro area</td>
+            <td class="num">0.8%</td>
+            <td class="num">1.2%</td>
+            <td class="num"><span class="change neg">↓ −0.4pp (was 1.2%)</span></td>
+          </tr>
+          <tr>
+            <td class="country"><span class="flag">🇨🇳</span>China</td>
+            <td class="num">4.4%</td>
+            <td class="num">4.3%</td>
+            <td class="num"><span class="change flat">— unchanged</span></td>
+          </tr>
+          <tr>
+            <td class="country"><span class="flag">🇯🇵</span>Japan</td>
+            <td class="num">0.9%</td>
+            <td class="num">0.9%</td>
+            <td class="num"><span class="change flat">— unchanged</span></td>
+          </tr>
+          <tr>
+            <td class="country"><span class="flag">🇹🇷</span>Türkiye</td>
+            <td class="num">3.3%</td>
+            <td class="num">3.8%</td>
+            <td class="num"><span class="change flat">— new entry</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="font-size:0.62rem;color:var(--text-muted);margin-top:0.75rem">* Country-level figures are OECD estimates based on report methodology. Revisions vs. Nov 2025 Economic Outlook.</div>
+    </div>
+
+    <!-- Visual bar chart -->
+    <div class="card">
+      <div class="card-title">2026 vs 2027 GDP growth — key Shopify markets</div>
+      <div class="bar-chart" id="bar-chart"></div>
+      <div class="legend" style="margin-top:1rem">
+        <div class="legend-item"><div class="legend-dot" style="background:#1d4ed8"></div>2026 projection</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#14b8a6;opacity:0.75"></div>2027 projection</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- What this means for Shopify -->
+  <div class="shopify-card">
+    <div class="shopify-title">What this means for Shopify</div>
+    <div class="shopify-body">
+      The macro backdrop is one of modest but resilient growth — but energy-driven inflation and rate uncertainty weigh on consumer spending in key markets. Key reads for the business:
+      <ul class="shopify-items">
+        <li><strong>Consumer spending pressure in Europe:</strong> Euro area growth was cut from 1.2% to 0.8% for 2026 — the sharpest single-market revision in the report — as energy prices hit European households hardest. Merchants serving EU consumers face weaker demand than the previous outlook suggested.</li>
+        <li><strong>Rate cut timeline delayed:</strong> Higher-than-expected inflation pushes central banks to hold rates for longer. Credit costs stay elevated for merchants, especially SMEs reliant on financing.</li>
+        <li><strong>APAC relative strength:</strong> China (4.7%) and Australia (2.1%) remain growth bright spots relative to Western economies. Shopify's APAC expansion thesis is supported by this divergence.</li>
+        <li><strong>Tech investment holding up:</strong> The report notes "robust technology-related investment" as a key growth driver — positive signal for the merchant software and commerce infra segment.</li>
+        <li><strong>Tariff environment improving:</strong> "Gradually lower effective tariff rates" cited as a stabilising factor — relevant for cross-border merchants and EU–US trade dynamics.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Source: OECD Interim Economic Outlook, March 2026 (d4623013-en) · oecd.org/en/publications/oecd-economic-outlook-interim-report-march-2026</span>
+    <span>Shopify Government Affairs — Internal use</span>
+  </div>
+
+</div>
+
+<script>
+  const bars = [
+    { label: '🇺🇸 US',      v26: 2.0, v27: 1.7 },
+    { label: '🇪🇺 Eurozone', v26: 0.8, v27: 1.2 },
+    { label: '🇨🇳 China',   v26: 4.4, v27: 4.3 },
+    { label: '🇯🇵 Japan',   v26: 0.9, v27: 0.9 },
+    { label: '🇹🇷 Türkiye', v26: 3.3, v27: 3.8 },
+  ];
+  const MAX = 5;
+  const chart = document.getElementById('bar-chart');
+  bars.forEach(b => {
+    chart.innerHTML += `
+      <div>
+        <div style="font-size:0.68rem;font-weight:600;margin-bottom:0.2rem">${b.label}</div>
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <div class="bar-track">
+            <div class="bar-fill bar-26" style="width:${b.v26/MAX*100}%">
+              <span class="bar-val">${b.v26}%</span>
+            </div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill bar-27" style="width:${b.v27/MAX*100}%">
+              <span class="bar-val">${b.v27}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+</script>
+
+</body>
+</html>
